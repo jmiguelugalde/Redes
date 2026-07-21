@@ -1,0 +1,13 @@
+apiVersion: 1
+
+providers:
+  - name: Monitor Linux
+    orgId: 1
+    folder: Monitor Linux
+    type: file
+    disableDeletion: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

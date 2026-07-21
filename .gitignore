@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.log
+*.tar.gz
+.DS_Store
+._*
+__pycache__/
+*.py[cod]
+data/
+filebeat/export/
+docs/render-*/
+entrega/*.pdf
+entrega/*.inspect.ndjson

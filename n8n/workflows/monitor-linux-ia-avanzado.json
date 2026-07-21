@@ -1,0 +1,331 @@
+{
+  "id": "ca43ebcc-e54e-43d0-9f90-a09b8d96df36",
+  "name": "Monitor Linux - Correlacion IA Avanzada",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "a8032df3-14e2-4c58-90fb-12f3e42ab8be",
+      "name": "Cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://prometheus:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f1eb62e6-4a31-46ab-96c3-328e1e35e8d9",
+      "name": "Consultar CPU",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [220, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://prometheus:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "85b497c2-c36b-4ed5-833b-32210f37f682",
+      "name": "Consultar RAM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://prometheus:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "max(100 * (1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay\"}))"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0eab7839-7289-439f-8733-6d9d68d99e37",
+      "name": "Consultar disco",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://prometheus:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "monitor_http_success"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "047f04bb-9319-4256-b0bc-60ea565ebd89",
+      "name": "Consultar health HTTP",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [880, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://prometheus:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "monitor_tcp_port_up{port=\"80\"}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1bd07371-47ef-4ad0-85de-808e5ab4ffda",
+      "name": "Consultar puerto Nginx",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1100, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://loki:3100/loki/api/v1/query_range",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "{service=\"nginx\", log_source=\"access\"} |~ \" 5[0-9]{2} \""
+            },
+            {
+              "name": "since",
+              "value": "5m"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            },
+            {
+              "name": "direction",
+              "value": "backward"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "292bf4fc-763d-423d-8ef2-5fbf10681942",
+      "name": "Logs Nginx 5m",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1320, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://loki:3100/loki/api/v1/query_range",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "{service=\"mysql\", log_source=~\"error|slow-query\"}"
+            },
+            {
+              "name": "since",
+              "value": "5m"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            },
+            {
+              "name": "direction",
+              "value": "backward"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b5032ac7-36e7-4403-8a1f-708b422695bf",
+      "name": "Logs MySQL 5m",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1540, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://loki:3100/loki/api/v1/query_range",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "{service=\"linux\", log_source=\"auth\"} |~ \"(?i)(failed password|authentication failure)\""
+            },
+            {
+              "name": "since",
+              "value": "10m"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            },
+            {
+              "name": "direction",
+              "value": "backward"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1d76b63a-e75b-4a3b-9061-2946b7ff6bd6",
+      "name": "Logs SSH 10m",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1760, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const metrica = (nombre) => Number($(nombre).first().json.data?.result?.[0]?.value?.[1] ?? 0);\nconst registros = (nombre) => {\n  const streams = $(nombre).first().json.data?.result ?? [];\n  const lineas = streams.flatMap((stream) => (stream.values ?? []).map((value) => value[1]));\n  return { cantidad: lineas.length, muestras: lineas.slice(0, 8) };\n};\n\nconst cpu = metrica('Consultar CPU');\nconst ram = metrica('Consultar RAM');\nconst disco = metrica('Consultar disco');\nconst httpSalud = metrica('Consultar health HTTP');\nconst puertoNginx = metrica('Consultar puerto Nginx');\nconst nginx = registros('Logs Nginx 5m');\nconst mysql = registros('Logs MySQL 5m');\nconst ssh = registros('Logs SSH 10m');\n\nconst incidentes = [];\nif (cpu > 85) incidentes.push({ fuente: 'prometheus', tipo: 'cpu_alta', valor: cpu, umbral: 85 });\nif (ram > 90) incidentes.push({ fuente: 'prometheus', tipo: 'ram_alta', valor: ram, umbral: 90 });\nif (disco > 85) incidentes.push({ fuente: 'prometheus', tipo: 'disco_alto', valor: disco, umbral: 85 });\nif (httpSalud < 1) incidentes.push({ fuente: 'prometheus', tipo: 'health_http_fallido', valor: httpSalud, esperado: 1 });\nif (puertoNginx < 1) incidentes.push({ fuente: 'prometheus', tipo: 'puerto_nginx_caido', puerto: 80, valor: puertoNginx, esperado: 1 });\nif (nginx.cantidad >= 50) incidentes.push({ fuente: 'loki', tipo: 'errores_nginx_5xx', valor: nginx.cantidad, umbral: 50, ventana: '5m' });\nif (mysql.cantidad >= 10) incidentes.push({ fuente: 'loki', tipo: 'eventos_mysql', valor: mysql.cantidad, umbral: 10, ventana: '5m' });\nif (ssh.cantidad >= 20) incidentes.push({ fuente: 'loki', tipo: 'fallos_ssh', valor: ssh.cantidad, umbral: 20, ventana: '10m' });\n\nif (incidentes.length === 0) return [];\n\nreturn [{\n  json: {\n    servidor: 'monitoring-server',\n    fecha: new Date().toISOString(),\n    metricas: { cpu_porcentaje: cpu, ram_porcentaje: ram, disco_porcentaje: disco, health_http: httpSalud, puerto_nginx_80: puertoNginx },\n    logs: { nginx, mysql, ssh },\n    incidentes\n  }\n}];"
+      },
+      "id": "527baab2-0af9-42c6-bf70-f06be8814045",
+      "name": "Evaluar y correlacionar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1980, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.GROQ_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: 'llama-3.3-70b-versatile', temperature: 0.1, max_completion_tokens: 600, response_format: { type: 'json_object' }, messages: [ { role: 'system', content: 'Eres un analista de operaciones Linux. Devuelve exclusivamente un objeto JSON valido, sin Markdown ni texto adicional, con este esquema exacto: { gravedad: \"baja|media|alta|critica\", resumen: \"string\", causa_probable: \"string\", evidencias: [\"string\"], acciones_recomendadas: [\"string\", \"string\", \"string\"] }. Usa solo los datos recibidos, correlaciona metricas y logs, y no inventes evidencia.' }, { role: 'user', content: `Analiza este incidente de Monitor Linux: ${JSON.stringify($json)}` } ] } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "4c825381-f35a-4f93-9d2a-285687cfbc90",
+      "name": "Diagnosticar con Groq JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2200, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const contenido = $json.choices?.[0]?.message?.content;\nif (!contenido) throw new Error('Groq no devolvio contenido');\n\nlet alerta;\ntry {\n  alerta = JSON.parse(contenido);\n} catch (error) {\n  throw new Error(`La respuesta de Groq no es JSON valido: ${error.message}`);\n}\n\nconst campos = ['gravedad', 'resumen', 'causa_probable', 'evidencias', 'acciones_recomendadas'];\nconst faltantes = campos.filter((campo) => alerta[campo] === undefined);\nif (faltantes.length) throw new Error(`Faltan campos obligatorios: ${faltantes.join(', ')}`);\nif (!Array.isArray(alerta.evidencias)) throw new Error('evidencias debe ser un arreglo');\nif (!Array.isArray(alerta.acciones_recomendadas) || alerta.acciones_recomendadas.length !== 3) {\n  throw new Error('acciones_recomendadas debe contener exactamente 3 elementos');\n}\n\nconst contexto = $('Evaluar y correlacionar').first().json;\nconst textoTelegram = [\n  'ALERTA - MONITOR LINUX',\n  `Gravedad: ${String(alerta.gravedad).toUpperCase()}`,\n  `Resumen: ${alerta.resumen}`,\n  `Causa probable: ${alerta.causa_probable}`,\n  'Evidencias:',\n  ...alerta.evidencias.map((item) => `- ${item}`),\n  'Acciones:',\n  ...alerta.acciones_recomendadas.map((item, index) => `${index + 1}. ${item}`)\n].join('\\n');\n\nreturn [{ json: { alerta, contexto, texto_telegram: textoTelegram } }];"
+      },
+      "id": "7d2d10f6-8c02-4a3e-af31-c6d1571d5fd1",
+      "name": "Validar JSON IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2420, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{$env.TELEGRAM_BOT_TOKEN}}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $env.TELEGRAM_CHAT_ID, text: $json.texto_telegram } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "451829ae-b5d7-45de-941c-bebee50e58b6",
+      "name": "Enviar a Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2640, 0],
+      "disabled": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cada 5 minutos": {
+      "main": [[{"node": "Consultar CPU", "type": "main", "index": 0}]]
+    },
+    "Consultar CPU": {
+      "main": [[{"node": "Consultar RAM", "type": "main", "index": 0}]]
+    },
+    "Consultar RAM": {
+      "main": [[{"node": "Consultar disco", "type": "main", "index": 0}]]
+    },
+    "Consultar disco": {
+      "main": [[{"node": "Consultar health HTTP", "type": "main", "index": 0}]]
+    },
+    "Consultar health HTTP": {
+      "main": [[{"node": "Consultar puerto Nginx", "type": "main", "index": 0}]]
+    },
+    "Consultar puerto Nginx": {
+      "main": [[{"node": "Logs Nginx 5m", "type": "main", "index": 0}]]
+    },
+    "Logs Nginx 5m": {
+      "main": [[{"node": "Logs MySQL 5m", "type": "main", "index": 0}]]
+    },
+    "Logs MySQL 5m": {
+      "main": [[{"node": "Logs SSH 10m", "type": "main", "index": 0}]]
+    },
+    "Logs SSH 10m": {
+      "main": [[{"node": "Evaluar y correlacionar", "type": "main", "index": 0}]]
+    },
+    "Evaluar y correlacionar": {
+      "main": [[{"node": "Diagnosticar con Groq JSON", "type": "main", "index": 0}]]
+    },
+    "Diagnosticar con Groq JSON": {
+      "main": [[{"node": "Validar JSON IA", "type": "main", "index": 0}]]
+    },
+    "Validar JSON IA": {
+      "main": [[{"node": "Enviar a Telegram", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "aa51b500-825a-40dc-8e08-fb6e1d60c877",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

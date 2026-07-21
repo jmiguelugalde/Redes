@@ -1,0 +1,25 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    project: monitor-linux
+    environment: local
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["prometheus:9090"]
+
+  - job_name: linux-host
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          instance: monitoring-server
+
+  - job_name: n8n
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["n8n:5678"]

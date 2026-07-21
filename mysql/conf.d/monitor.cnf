@@ -1,0 +1,9 @@
+[mysqld]
+slow_query_log=ON
+slow_query_log_file=/var/lib/mysql/slow.log
+long_query_time=2
+log_queries_not_using_indexes=ON
+log_error=/var/lib/mysql/error.log
+max_connections=200
+skip_name_resolve=ON
+local_infile=OFF

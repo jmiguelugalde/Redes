@@ -1,0 +1,94 @@
+groups:
+  - name: monitor-linux-host
+    rules:
+      - alert: HostHighCPU
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100) > 85
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CPU elevada en {{ $labels.instance }}"
+          description: "El uso de CPU supera 85% durante mas de 2 minutos."
+
+      - alert: HostHighMemory
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Memoria elevada en {{ $labels.instance }}"
+          description: "El uso de RAM supera 90% durante mas de 2 minutos."
+
+      - alert: HostDiskSpaceLow
+        expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Poco espacio en disco en {{ $labels.instance }}"
+          description: "El sistema de archivos {{ $labels.mountpoint }} supera 85% de uso."
+
+      - alert: NodeExporterDown
+        expr: up{job="linux-host"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Node Exporter no responde"
+          description: "Prometheus no puede recopilar metricas del servidor Linux."
+
+  - name: monitor-linux-network
+    rules:
+      - alert: PingUnavailable
+        expr: monitor_ping_success == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Destino de conectividad sin respuesta"
+          description: "El destino ICMP configurado no responde durante mas de un minuto."
+
+      - alert: PingLatencyHigh
+        expr: monitor_ping_latency_ms > 200
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia de red elevada"
+          description: "La latencia ICMP promedio supera 200 ms."
+
+      - alert: DNSResolutionFailed
+        expr: monitor_dns_success == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Fallo de resolucion DNS"
+          description: "El servidor no puede resolver el nombre configurado."
+
+      - alert: HTTPHealthCheckFailed
+        expr: monitor_http_success == 0 or monitor_http_duration_seconds > 3
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Health check HTTP degradado"
+          description: "El portal no devuelve HTTP 200 o tarda mas de 3 segundos."
+
+      - alert: CriticalTCPPortDown
+        expr: monitor_tcp_port_up{port=~"80|3306|5678"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Puerto TCP critico no disponible"
+          description: "El puerto {{ $labels.port }} del destino {{ $labels.host }} no responde."
+
+      - alert: NetworkBandwidthHigh
+        expr: max(monitor_bandwidth_receive_mbps or monitor_bandwidth_transmit_mbps) > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Ancho de banda elevado"
+          description: "El trafico de red supera 80 Mbps durante mas de 2 minutos."

@@ -1,0 +1,166 @@
+{
+  "id": "6bbdc97d-34cc-4f87-9ca9-b2f44f4c1994",
+  "name": "Monitor Linux - Diagnostico IA y Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "9d63ea64-1871-456d-85df-f5a523591391",
+      "name": "Cada 5 minutos",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://prometheus:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d15d901f-09ee-4ce6-bab1-f4e9ac2c91cd",
+      "name": "Consultar CPU",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://prometheus:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e54aed47-3089-43fb-ae3f-320ff3af02cc",
+      "name": "Consultar RAM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "url": "http://prometheus:9090/api/v1/query",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "max(100 * (1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay\"}))"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fa82b443-ddcb-468e-bfa4-ab93c1f6884c",
+      "name": "Consultar disco",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const valor = (nombre) => Number($(nombre).first().json.data?.result?.[0]?.value?.[1] ?? 0);\nconst cpu = valor('Consultar CPU');\nconst ram = valor('Consultar RAM');\nconst disco = valor('Consultar disco');\nconst incidentes = [];\nif (cpu > 85) incidentes.push(`CPU critica: ${cpu.toFixed(1)}%`);\nif (ram > 90) incidentes.push(`RAM critica: ${ram.toFixed(1)}%`);\nif (disco > 85) incidentes.push(`Disco en riesgo: ${disco.toFixed(1)}%`);\nif (incidentes.length === 0) return [];\nreturn [{ json: { cpu, ram, disco, incidentes, resumen: incidentes.join('; '), fecha: new Date().toISOString() } }];"
+      },
+      "id": "37783bd0-fea8-4bd4-b760-0ab9c48dc4bd",
+      "name": "Evaluar umbrales",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.GROQ_API_KEY}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: 'llama-3.3-70b-versatile', temperature: 0.2, max_completion_tokens: 500, messages: [ { role: 'system', content: 'Eres un analista de operaciones Linux. Responde en espanol, en no mas de 180 palabras, con: gravedad, causa probable y tres acciones concretas. No inventes datos.' }, { role: 'user', content: `Servidor monitoring-server. Fecha: ${$json.fecha}. CPU: ${$json.cpu.toFixed(1)}%. RAM: ${$json.ram.toFixed(1)}%. Disco: ${$json.disco.toFixed(1)}%. Incidentes: ${$json.resumen}` } ] } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c6f987bb-bcc7-46bd-a1f6-c1bcb668e324",
+      "name": "Diagnosticar con Groq",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1200, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.telegram.org/bot{{$env.TELEGRAM_BOT_TOKEN}}/sendMessage",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { chat_id: $env.TELEGRAM_CHAT_ID, text: `ALERTA - MONITOR LINUX\\n\\n${$json.choices[0].message.content}` } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "40b9932a-ea7e-4b79-9de5-c75580527e09",
+      "name": "Enviar a Telegram",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 0]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cada 5 minutos": {
+      "main": [[{"node": "Consultar CPU", "type": "main", "index": 0}]]
+    },
+    "Consultar CPU": {
+      "main": [[{"node": "Consultar RAM", "type": "main", "index": 0}]]
+    },
+    "Consultar RAM": {
+      "main": [[{"node": "Consultar disco", "type": "main", "index": 0}]]
+    },
+    "Consultar disco": {
+      "main": [[{"node": "Evaluar umbrales", "type": "main", "index": 0}]]
+    },
+    "Evaluar umbrales": {
+      "main": [[{"node": "Diagnosticar con Groq", "type": "main", "index": 0}]]
+    },
+    "Diagnosticar con Groq": {
+      "main": [[{"node": "Enviar a Telegram", "type": "main", "index": 0}]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "cc5c033c-ffb0-408c-84f2-912c39bd2fa0",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

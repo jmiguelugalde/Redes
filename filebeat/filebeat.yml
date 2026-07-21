@@ -1,0 +1,85 @@
+filebeat.inputs:
+  - type: filestream
+    id: nginx-access
+    enabled: true
+    paths:
+      - /var/log/nginx/monitor_access.log
+    fields:
+      service: nginx
+      log_source: access
+      environment: local
+    fields_under_root: true
+
+  - type: filestream
+    id: nginx-error
+    enabled: true
+    paths:
+      - /var/log/nginx/monitor_error.log
+    fields:
+      service: nginx
+      log_source: error
+      environment: local
+    fields_under_root: true
+
+  - type: filestream
+    id: mysql-error
+    enabled: true
+    paths:
+      - /var/log/mysql/error.log
+    fields:
+      service: mysql
+      log_source: error
+      environment: local
+    fields_under_root: true
+    parsers:
+      - multiline:
+          type: pattern
+          pattern: '^20[0-9]{2}-'
+          negate: true
+          match: after
+
+  - type: filestream
+    id: mysql-slow
+    enabled: true
+    paths:
+      - /var/log/mysql/slow.log
+    fields:
+      service: mysql
+      log_source: slow-query
+      environment: local
+    fields_under_root: true
+    parsers:
+      - multiline:
+          type: pattern
+          pattern: '^# Time:'
+          negate: true
+          match: after
+
+  - type: filestream
+    id: linux-auth
+    enabled: true
+    paths:
+      - /host/var/log/auth.log
+    fields:
+      service: linux
+      log_source: auth
+      environment: local
+    fields_under_root: true
+
+processors:
+  - add_host_metadata: ~
+  - add_fields:
+      target: project
+      fields:
+        name: monitor-linux
+
+output.file:
+  path: /var/lib/filebeat-export
+  filename: events
+  rotate_every_kb: 10240
+  number_of_files: 7
+  permissions: 0644
+  rotate_on_startup: false
+
+logging.level: info
+logging.to_stderr: true

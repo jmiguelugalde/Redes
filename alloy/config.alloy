@@ -1,0 +1,50 @@
+logging {
+  level  = "info"
+  format = "logfmt"
+}
+
+local.file_match "filebeat_events" {
+  path_targets = [
+    {
+      "__path__" = "/var/lib/filebeat-export/*.ndjson",
+      "job"      = "filebeat",
+    },
+  ]
+  sync_period = "5s"
+}
+
+loki.source.file "filebeat_events" {
+  targets    = local.file_match.filebeat_events.targets
+  forward_to = [loki.process.filebeat_events.receiver]
+}
+
+loki.process "filebeat_events" {
+  stage.json {
+    expressions = {
+      message     = "message",
+      service     = "service",
+      log_source  = "log_source",
+      environment = "environment",
+    }
+  }
+
+  stage.labels {
+    values = {
+      service     = "",
+      log_source  = "",
+      environment = "",
+    }
+  }
+
+  stage.output {
+    source = "message"
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

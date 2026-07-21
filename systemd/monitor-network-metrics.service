@@ -1,0 +1,11 @@
+[Unit]
+Description=Metricas de red para Monitor Linux
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/monitor-network-metrics
+
+[Install]
+WantedBy=multi-user.target
