@@ -43,11 +43,11 @@ Para habilitar la etapa de IA, edite `.env` y complete:
 
 ```text
 GROQ_API_KEY=
-TELEGRAM_BOT_TOKEN=        # opcional
-TELEGRAM_CHAT_ID=          # opcional
+TELEGRAM_BOT_TOKEN=        # cuenta personal
+TELEGRAM_CHAT_ID=          # cuenta personal
 ```
 
-Nunca suba `.env` al repositorio. Git solo debe contener `.env.example`.
+No se sube `.env` al repositorio. Git solo va a contener `.env.example`.
 
 Groq es necesario para el diagnostico con IA. Telegram es opcional mientras el
 nodo **Enviar a Telegram** permanezca desactivado en el flujo avanzado.
