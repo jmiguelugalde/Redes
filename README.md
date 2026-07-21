@@ -162,6 +162,9 @@ repetibles en [`docs/PRUEBAS_OBLIGATORIAS.md`](docs/PRUEBAS_OBLIGATORIAS.md).
 Ejecute una prueba a la vez y conserve capturas de la condición, Grafana y el
 diagnóstico estructurado de Groq.
 
+Las capturas base verificadas se incluyen en [`evidencias/`](evidencias/) y su
+inventario está documentado en [`docs/EVIDENCIAS.md`](docs/EVIDENCIAS.md).
+
 La imagen de pruebas se construye automáticamente la primera vez. Incluye las
 herramientas solicitadas por la consigna (`ab` y `mysqlslap`) y solo existe
 durante cada prueba; no altera los nueve contenedores persistentes del sistema.

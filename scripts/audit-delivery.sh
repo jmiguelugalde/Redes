@@ -19,7 +19,10 @@ required=(
   n8n/workflows/monitor-linux-ia-avanzado.json
   benchmark/Dockerfile
   scripts/activate-n8n-workflow.sh scripts/generar-paquete-acceso.sh
-  docs/ARCHITECTURE.md docs/PRUEBAS_OBLIGATORIAS.md
+  docs/ARCHITECTURE.md docs/PRUEBAS_OBLIGATORIAS.md docs/EVIDENCIAS.md
+  evidencias/01-ufw.png evidencias/02-contenedores.png
+  evidencias/03-dashboard.png evidencias/04-loki-ssh.png
+  evidencias/05-n8n-workflow.png
   entrega/PAQUETE_ACCESO_DOCENTE.md
 )
 
