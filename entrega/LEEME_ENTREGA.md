@@ -8,6 +8,7 @@
 - `../docs/GUIA_DEMO.md`: demostración reproducible de 15 minutos.
 - `../docs/ANALISIS_TEORICO.md`: respuestas y análisis de redes.
 - `../docs/PRUEBAS_OBLIGATORIAS.md`: procedimientos de los tres escenarios.
+- `../docs/EVIDENCIAS.md`: inventario de las capturas incluidas en `../evidencias/`.
 - `../n8n/workflows/monitor-linux-ia-avanzado.json`: flujo exportado de N8N.
 - `PAQUETE_ACCESO_DOCENTE.md`: entrega cifrada del usuario y contraseña N8N.
 
