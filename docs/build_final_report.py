@@ -709,7 +709,7 @@ def add_setup_guide(doc: Document) -> None:
     ])
     doc.add_heading("7.2 Instalación reproducible", level=2)
     add_table(doc, ["Paso", "Comando o acción"], [
-        ["1", "git clone URL_DEL_REPOSITORIO monitor-linux && cd monitor-linux"],
+        ["1", "git clone https://github.com/jmiguelugalde/Redes.git monitor-linux && cd monitor-linux"],
         ["2", "cp .env.example .env && ./scripts/init-env.sh"],
         ["3", "Completar GROQ_API_KEY y MONITOR_HOST_IP en .env"],
         ["4", "docker compose config --quiet && docker compose pull"],

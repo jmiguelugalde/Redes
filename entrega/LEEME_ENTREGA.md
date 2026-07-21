@@ -37,14 +37,13 @@ Desde el directorio del proyecto:
 ./scripts/verify-stack.sh
 ```
 
-El repositorio local quedó inicializado en la rama `main` y con la entrega
-preparada en el área de staging. La publicación remota requiere únicamente la
-identidad Git del propietario y la URL de su repositorio de GitHub:
+La entrega está publicada en:
+
+<https://github.com/jmiguelugalde/Redes>
+
+Para obtener una copia nueva:
 
 ```bash
-git config user.name "NOMBRE DEL PROPIETARIO"
-git config user.email "CORREO DE GITHUB"
-git commit -m "Entrega final de Monitor Linux"
-git remote add origin URL_DEL_REPOSITORIO
-git push -u origin main
+git clone https://github.com/jmiguelugalde/Redes.git monitor-linux
+cd monitor-linux
 ```

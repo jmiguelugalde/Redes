@@ -26,7 +26,7 @@ Groq un diagnostico estructurado con gravedad, evidencias y acciones.
 ## 2. Obtener el proyecto
 
 ```bash
-git clone URL_DEL_REPOSITORIO monitor-linux
+git clone https://github.com/jmiguelugalde/Redes.git monitor-linux
 cd monitor-linux
 ```
 
