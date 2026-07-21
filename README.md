@@ -7,7 +7,8 @@ Groq un diagnostico estructurado con gravedad, evidencias y acciones.
 
 ## Estado de la entrega
 
-- 9 contenedores, 3 redes Docker y 9 volumenes persistentes.
+- 9 contenedores persistentes, 3 redes Docker y 9 volumenes persistentes.
+- Contenedor transitorio de pruebas con ApacheBench (`ab`) y `mysqlslap`.
 - 335 000 registros generados localmente en MySQL.
 - 9 puntos de monitoreo de host, red, aplicaciones y seguridad.
 - Dashboard Grafana, consultas Loki y flujo avanzado de N8N operativos.
@@ -32,7 +33,8 @@ cd monitor-linux
 
 ## 3. Crear las variables privadas
 
-El script genera contrasenas aleatorias para MySQL, Grafana y N8N:
+El script genera contrasenas aleatorias para MySQL y Grafana, además de la
+clave de cifrado interna de N8N:
 
 ```bash
 chmod +x scripts/*.sh
@@ -120,6 +122,16 @@ interfaz. N8N 2.x ya no utiliza el mecanismo antiguo de autenticacion basica.
 Importe `n8n/workflows/monitor-linux-ia-avanzado.json`; las instrucciones estan
 en `n8n/workflows/README.md`.
 
+Para importar y publicar el flujo con su disparador automatico de cinco
+minutos, ejecute:
+
+```bash
+./scripts/activate-n8n-workflow.sh
+```
+
+El nodo de Telegram permanece desactivado. N8N debe mostrar el flujo como
+**Published** después del reinicio automático incluido en el script.
+
 ## 8. Verificacion
 
 ```bash
@@ -133,10 +145,10 @@ Loki y ejecute:
 {job="filebeat"}
 ```
 
-Genere eventos HTTP 503 controlados:
+Genere eventos HTTP 503 controlados con ApacheBench:
 
 ```bash
-./scripts/simulate-http-errors.sh 60
+./scripts/simulate-http-errors.sh 100 20
 ```
 
 Luego consulte:
@@ -149,6 +161,10 @@ Las tres emulaciones requeridas por el proyecto cuentan con procedimientos
 repetibles en [`docs/PRUEBAS_OBLIGATORIAS.md`](docs/PRUEBAS_OBLIGATORIAS.md).
 Ejecute una prueba a la vez y conserve capturas de la condición, Grafana y el
 diagnóstico estructurado de Groq.
+
+La imagen de pruebas se construye automáticamente la primera vez. Incluye las
+herramientas solicitadas por la consigna (`ab` y `mysqlslap`) y solo existe
+durante cada prueba; no altera los nueve contenedores persistentes del sistema.
 
 La guia de demostracion de 15 minutos esta en
 [`docs/GUIA_DEMO.md`](docs/GUIA_DEMO.md), y el analisis de redes solicitado en
@@ -215,3 +231,6 @@ Antes de entregar o publicar el repositorio ejecute:
 La primera auditoria valida la estructura, permisos, configuracion de Compose,
 ausencia de secretos comunes y contenido minimo. La segunda comprueba el stack
 en ejecucion, el portal, Prometheus, Loki y los 335 000 registros de MySQL.
+
+El procedimiento para entregar el usuario de N8N sin publicar la contraseña se
+encuentra en [`entrega/PAQUETE_ACCESO_DOCENTE.md`](entrega/PAQUETE_ACCESO_DOCENTE.md).

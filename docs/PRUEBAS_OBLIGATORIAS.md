@@ -16,7 +16,7 @@ Para cada escenario capture:
 ## Escenario 1: errores HTTP 503 en Nginx
 
 ```bash
-./scripts/simulate-http-errors.sh 100
+./scripts/simulate-http-errors.sh 100 20
 ```
 
 Consulta de Loki:
@@ -25,7 +25,9 @@ Consulta de Loki:
 {service="nginx", log_source="access"} |= "503"
 ```
 
-Resultado esperado: al menos 50 errores en cinco minutos y diagnóstico de IA.
+El script construye un contenedor transitorio e invoca formalmente
+`ab -n 100 -c 20`. El resultado esperado es 100 solicitudes completas, 100
+respuestas no 2xx, al menos 50 errores en cinco minutos y diagnóstico de IA.
 
 ## Escenario 2: saturación de conexiones MySQL
 
@@ -43,7 +45,8 @@ Ejecute manualmente el flujo avanzado de N8N. El resultado esperado es un
 incidente MySQL con conexiones rechazadas y consultas retenidas. El script baja
 temporalmente el límite de 200 a 40, genera 70 conexiones concurrentes y restaura
 automáticamente el valor original. Así se reproduce la condición con menor uso
-de memoria en la máquina virtual.
+de memoria en la máquina virtual. La carga se genera con `mysqlslap`, ejecutado
+desde el mismo contenedor transitorio de herramientas de prueba.
 
 ## Escenario 3: caída controlada del portal Nginx
 

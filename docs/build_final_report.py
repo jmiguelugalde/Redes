@@ -522,7 +522,7 @@ def add_implementation(doc: Document) -> None:
         "Filebeat no posee una salida oficial hacia Loki. Se implementó Filebeat → NDJSON → Alloy → Loki.",
         "La inicialización SQL falló porque generated es palabra reservada. El alias fue reemplazado y el volumen se reinicializó.",
         "Grafana rechazó un archivo de provisión con metadatos ocultos de macOS. Se eliminaron los archivos AppleDouble y se recreó el contenedor.",
-        "N8N requirió un identificador UUID para importar el flujo. Se añadió el ID y se validó la importación.",
+        "N8N requirió un identificador UUID para importar el flujo. Se añadió el ID, se publicó con la CLI de N8N 2.x y se configuró su ejecución automática cada cinco minutos.",
         "La mensajería de Telegram se pospuso por la recuperación de autenticación en dos pasos; el análisis de Groq permanece funcional.",
     ])
     doc.add_page_break()
@@ -543,8 +543,8 @@ def add_results(doc: Document) -> None:
     doc.add_page_break()
     doc.add_heading("5.2 Escenario obligatorio 1: saturación HTTP", level=2)
     add_table(doc, ["Campo", "Resultado"], [
-        ["Herramienta", "Script Bash con curl"],
-        ["Parámetros", "100 solicitudes HTTP controladas"],
+        ["Herramienta", "ApacheBench (ab) en contenedor transitorio ARM64"],
+        ["Parámetros", "100 solicitudes; concurrencia 20 (ab -n 100 -c 20)"],
         ["Destino", "http://192.168.64.20/simulate-error"],
         ["Efecto", "Respuestas 503 registradas por Nginx y enviadas a Loki"],
         ["Detección", "100 errores 5xx en la ventana de 5 minutos; umbral 50"],
@@ -565,8 +565,8 @@ def add_results(doc: Document) -> None:
 
     doc.add_heading("5.3 Escenario obligatorio 2: saturación de conexiones MySQL", level=2)
     add_table(doc, ["Campo", "Resultado"], [
-        ["Herramienta", "Cliente mysql con generación concurrente controlada"],
-        ["Parámetros", "70 conexiones; consultas retenidas 12 s; límite temporal 40"],
+        ["Herramienta", "mysqlslap en contenedor transitorio ARM64"],
+        ["Parámetros", "70 conexiones concurrentes; consultas de 12 s; límite temporal 40"],
         ["Protección", "Límite original 200 restaurado automáticamente al finalizar"],
         ["Efecto", "30 conexiones rechazadas con ERROR 1040 Too many connections"],
         ["Detección", "40 eventos MySQL en 5 minutos; umbral 10"],
@@ -703,7 +703,7 @@ def add_setup_guide(doc: Document) -> None:
     doc.add_heading("7.1 Requisitos", level=2)
     add_bullets(doc, [
         "Ubuntu Server 22.04 ARM64 o AMD64 con al menos 4 CPU, 6 GB de RAM y 60 GB de disco.",
-        "Docker Engine, Docker Compose v2, Git, curl y OpenSSL.",
+        "Docker Engine, Docker Compose v2, Git, curl y OpenSSL. El contenedor de pruebas incorpora ApacheBench y mysqlslap.",
         "Puertos privados 80, 3000, 5678 y 9090 disponibles.",
         "Clave Groq válida; Telegram no es necesario para validar el análisis.",
     ])
@@ -716,7 +716,7 @@ def add_setup_guide(doc: Document) -> None:
         ["5", "docker compose up -d"],
         ["6", "sudo ./scripts/install-host-monitoring.sh"],
         ["7", "docker compose up -d --no-deps --force-recreate node-exporter"],
-        ["8", "Importar monitor-linux-ia-avanzado.json en N8N"],
+        ["8", "Ejecutar activate-n8n-workflow.sh para importar y publicar el flujo"],
         ["9", "./scripts/audit-delivery.sh && ./scripts/verify-stack.sh"],
     ], [0.65, 5.85])
     doc.add_heading("7.3 Interfaces", level=2)
@@ -733,6 +733,8 @@ def add_setup_guide(doc: Document) -> None:
         "Prometheus responde Ready y la consulta up contiene los targets esperados.",
         "MySQL devuelve 335 000 filas en monitor_linux.formulas.",
         "Grafana muestra métricas y registros; N8N devuelve un JSON válido de Groq ante un evento controlado.",
+        "El flujo avanzado aparece publicado y su disparador lo ejecuta automáticamente cada cinco minutos.",
+        "La credencial docente de N8N se entrega cifrada y fuera del repositorio público.",
     ])
     doc.add_page_break()
 

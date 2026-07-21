@@ -12,3 +12,6 @@ filebeat/export/
 docs/render-*/
 entrega/*.pdf
 entrega/*.inspect.ndjson
+entrega/credenciales-docente.txt
+entrega/credenciales-docente.txt.enc
+evidencias-runtime/

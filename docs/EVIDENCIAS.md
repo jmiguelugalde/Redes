@@ -12,8 +12,8 @@
 
 | Escenario | Resultado observado | Diagnostico Groq |
 |---|---|---|
-| 100 errores HTTP 503 | Supero el umbral de 50 en 5 minutos. | Alta; incidente aislado en la capa web. |
-| 70 conexiones MySQL con limite temporal 40 | 30 rechazos y 40 eventos. | Media; revisar consultas, umbral y recursos. |
+| ApacheBench: 100 solicitudes HTTP 503, concurrencia 20 | Supero el umbral de 50 en 5 minutos. | Alta; incidente aislado en la capa web. |
+| mysqlslap: 70 conexiones, limite temporal 40 | 30 rechazos y 40 eventos. | Media; revisar consultas, umbral y recursos. |
 | Caida temporal de Nginx | HTTP y puerto 80 cambiaron a cero. | Alta; verificar servicio, configuracion y logs. |
 
 Las respuestas completas se incorporan al informe de ingenieria. Ninguna

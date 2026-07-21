@@ -8,7 +8,7 @@ archivo JSON ni deben almacenarse en Git.
 Prometheus, errores Nginx, eventos MySQL y fallos SSH consultados desde Loki.
 Groq trabaja en modo JSON, y un nodo de codigo valida el esquema antes de que
 el mensaje llegue a Telegram. Este es el flujo recomendado para la entrega
-final; el nodo de Telegram se entrega desactivado.
+final. El flujo se entrega activo y el nodo de Telegram permanece desactivado.
 
 El flujo tiene esta ruta:
 
@@ -22,18 +22,24 @@ El flujo tiene esta ruta:
 
 1. Complete `GROQ_API_KEY` en `.env`. Telegram es opcional.
 2. Reinicie N8N con `docker compose up -d --force-recreate n8n`.
-3. Abra N8N y seleccione **Import from File**.
-4. Importe `/workflows/monitor-linux-ia-avanzado.json`.
-5. Confirme que el nodo **Enviar a Telegram** permanece desactivado si no hay
-   credenciales disponibles.
-6. Ejecute el flujo manualmente para probarlo y activelo solo cuando la prueba
-   termine correctamente.
+3. Ejecute `./scripts/activate-n8n-workflow.sh` desde la raiz del proyecto.
+4. El script importa el archivo, publica el flujo y reinicia N8N.
+5. Abra N8N y confirme que el flujo muestre **Published**.
+6. Confirme que **Cada 5 minutos** este conectado y que **Enviar a Telegram**
+   permanezca desactivado mientras no existan credenciales.
+
+N8N 2.x reemplazo el interruptor activo/inactivo por el modelo de
+publicacion. Por esa razon no basta con importar un JSON con `active=true`: el
+script ejecuta `publish:workflow` y reinicia el servicio para aplicar el estado
+guardado en la base de datos.
 
 El flujo solo llega a Groq cuando al menos un umbral es superado. Para una
-demostracion controlada ejecute `scripts/simulate-http-errors.sh 100`, espere
+demostracion controlada ejecute `scripts/simulate-http-errors.sh 100 20`, espere
 30 segundos y ejecute manualmente el flujo. Revise los nodos **Evaluar y
 correlacionar**, **Diagnosticar con Groq JSON** y **Validar JSON IA**.
 
 N8N 2.x utiliza administracion de usuarios integrada. Al abrir la interfaz por
 primera vez, el profesor debe crear la cuenta propietaria; las antiguas variables
 `N8N_BASIC_AUTH_USER` y `N8N_BASIC_AUTH_PASSWORD` no se usan en este despliegue.
+El usuario ya creado se entrega mediante el paquete cifrado descrito en
+`entrega/PAQUETE_ACCESO_DOCENTE.md`; la contraseña nunca se versiona.

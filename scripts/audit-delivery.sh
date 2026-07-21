@@ -17,7 +17,10 @@ required=(
   grafana/provisioning/datasources/datasources.yml
   grafana/dashboards/monitor-linux-overview.json
   n8n/workflows/monitor-linux-ia-avanzado.json
+  benchmark/Dockerfile
+  scripts/activate-n8n-workflow.sh scripts/generar-paquete-acceso.sh
   docs/ARCHITECTURE.md docs/PRUEBAS_OBLIGATORIAS.md
+  entrega/PAQUETE_ACCESO_DOCENTE.md
 )
 
 for path in "${required[@]}"; do
@@ -41,7 +44,19 @@ else
 fi
 
 service_count="$(awk '/^  [a-z0-9-]+:$/ {if (in_services) count++} /^services:$/ {in_services=1} /^networks:$/ {in_services=0} END {print count+0}' docker-compose.yml)"
-[[ "$service_count" -eq 9 ]] && pass "9 servicios declarados" || fail "Se esperaban 9 servicios y se encontraron $service_count"
+[[ "$service_count" -eq 10 ]] && pass "9 servicios persistentes y 1 benchmark transitorio" || fail "Se esperaban 10 servicios declarados y se encontraron $service_count"
+
+if python3 -c 'import json; assert json.load(open("n8n/workflows/monitor-linux-ia-avanzado.json"))["active"] is True'; then
+  pass "Flujo avanzado marcado como activo"
+else
+  fail "El flujo avanzado no esta marcado como activo"
+fi
+
+if python3 -c 'import json; d=json.load(open("n8n/workflows/monitor-linux-ia-avanzado.json")); assert any(n.get("name") == "Enviar a Telegram" and n.get("disabled") is True for n in d["nodes"])'; then
+  pass "Telegram permanece desactivado"
+else
+  fail "El nodo Telegram debe permanecer desactivado"
+fi
 
 if rg -n --hidden -S 'gsk_[A-Za-z0-9_-]{20,}|bot[0-9]{6,}:[A-Za-z0-9_-]{20,}' . \
   --glob '!.git/**' --glob '!.env' --glob '!*.docx' --glob '!*.pptx' >/tmp/monitor-linux-secrets.txt; then

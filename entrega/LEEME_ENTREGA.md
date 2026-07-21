@@ -9,6 +9,7 @@
 - `../docs/ANALISIS_TEORICO.md`: respuestas y análisis de redes.
 - `../docs/PRUEBAS_OBLIGATORIAS.md`: procedimientos de los tres escenarios.
 - `../n8n/workflows/monitor-linux-ia-avanzado.json`: flujo exportado de N8N.
+- `PAQUETE_ACCESO_DOCENTE.md`: entrega cifrada del usuario y contraseña N8N.
 
 ## Cumplimiento verificado
 
@@ -17,8 +18,8 @@
 - Base MySQL con 335 000 registros.
 - Nueve puntos de monitoreo.
 - Dashboard de Grafana y consultas de Loki.
-- Correlación N8N con Groq y validación de JSON.
-- Tres pruebas obligatorias, reversibles y documentadas.
+- Correlación N8N con Groq, validación de JSON y ejecución automática cada cinco minutos.
+- Tres pruebas obligatorias, reversibles y documentadas con `ab` y `mysqlslap`.
 - Hardening con UFW, Fail2ban, SSH por llave y parches automáticos.
 - Repositorio sin `.env`, claves API ni credenciales reales.
 
@@ -33,6 +34,7 @@ estructurado y validado que devuelve Groq.
 Desde el directorio del proyecto:
 
 ```bash
+./scripts/activate-n8n-workflow.sh
 ./scripts/audit-delivery.sh
 ./scripts/verify-stack.sh
 ```

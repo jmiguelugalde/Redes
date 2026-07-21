@@ -12,17 +12,19 @@ if ! [[ "$queries" =~ ^[0-9]+$ ]] || (( queries < 10 )); then
   exit 1
 fi
 
-if ! [[ "$concurrency" =~ ^[0-9]+$ ]] || (( concurrency < 1 )); then
-  echo "La concurrencia debe ser un entero mayor o igual a 1." >&2
+if ! [[ "$concurrency" =~ ^[0-9]+$ ]] || (( concurrency < 1 || concurrency > queries )); then
+  echo "La concurrencia debe estar entre 1 y la cantidad de consultas." >&2
   exit 1
 fi
 
-echo "Generando ${queries} consultas lentas controladas con concurrencia ${concurrency}..."
-docker compose exec -T mysql sh -c \
-  'exec mysqlslap --host=127.0.0.1 --user="$MYSQL_USER" --password="$MYSQL_PASSWORD" --create-schema="$MYSQL_DATABASE" --concurrency='"$concurrency"' --iterations=1 --number-of-queries='"$queries"' --query="SELECT SLEEP(3) /* monitor-linux-slow-test */"'
+echo "Preparando mysqlslap para ARM64..."
+docker compose --profile tests build benchmark >/dev/null
+
+echo "Generando ${queries} consultas lentas con concurrencia ${concurrency}..."
+docker compose --profile tests run --rm --no-deps benchmark \
+  'MYSQL_PWD="$MYSQL_PASSWORD" mysqlslap --host=mysql --port=3306 --user="$MYSQL_USER" --create-schema="$MYSQL_DATABASE" --concurrency='"$concurrency"' --iterations=1 --number-of-queries='"$queries"' --query="SELECT SLEEP(3) /* monitor-linux-slow-test */"'
 
 echo
-echo "Prueba terminada. Espere entre 30 y 60 segundos para que Filebeat y Alloy procesen los registros."
+echo "Prueba formal terminada con mysqlslap. Espere entre 30 y 60 segundos."
 echo "En Grafana > Explore > Loki ejecute:"
 echo '{service="mysql", log_source="slow-query"}'
-echo "Luego ejecute manualmente el flujo avanzado de N8N y conserve la salida de Groq."

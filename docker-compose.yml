@@ -210,6 +210,20 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  benchmark:
+    profiles: ["tests"]
+    build:
+      context: ./benchmark
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-monitor_linux}
+      MYSQL_USER: ${MYSQL_USER:-monitorapp}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Defina MYSQL_PASSWORD en .env}
+    networks:
+      - frontend
+      - backend
+    security_opt:
+      - no-new-privileges:true
+
 networks:
   frontend:
     driver: bridge
