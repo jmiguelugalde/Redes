@@ -37,8 +37,9 @@ se protege con TLS y normalmente utiliza TCP.
 Un webhook invierte el patron de consulta periodica: el proveedor envia una
 solicitud HTTP a una URL cuando ocurre un evento. Telegram puede entregar
 actualizaciones a un webhook publico; para enviar un mensaje desde este
-proyecto, N8N utiliza directamente el metodo HTTP de la Bot API. Esta etapa es
-opcional en la version actual y el nodo permanece desactivado.
+proyecto, N8N utiliza directamente el metodo HTTP de la Bot API. Esta etapa
+quedó habilitada y verificada con una alerta real posterior al diagnóstico de
+Groq.
 
 ## Prueba de carga, prueba de estres y consultas sin indice
 

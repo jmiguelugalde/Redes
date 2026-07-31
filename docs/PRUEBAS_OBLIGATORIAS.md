@@ -11,7 +11,7 @@ Para cada escenario capture:
 1. El comando que genera la condición.
 2. Los registros o métricas observados en Grafana.
 3. La salida JSON de Groq con gravedad, resumen, causa, evidencias y tres acciones.
-4. El mensaje de Telegram cuando la cuenta vuelva a estar disponible.
+4. El mensaje de Telegram generado por el flujo publicado.
 
 ## Escenario 1: errores HTTP 503 en Nginx
 
@@ -79,14 +79,25 @@ No ejecute dos escenarios simultáneamente. Antes de iniciar el siguiente,
 espere cinco minutos o confirme en Loki que la ventana anterior ya no afecta el
 conteo. Esto evita que la IA mezcle causas diferentes en un mismo incidente.
 
-## Prueba opcional: consultas lentas
+## Prueba adicional completada: consultas lentas
 
-La rúbrica permite añadir una cuarta evidencia. Para generar consultas mayores
-al umbral de dos segundos configurado en MySQL:
+La cuarta prueba se ejecutó para superar el nivel mínimo de la rúbrica. Genera
+consultas mayores al umbral de dos segundos configurado en MySQL:
 
 ```bash
 ./scripts/simulate-mysql-slow.sh 24 12
 ```
 
 Consulte `{service="mysql", log_source="slow-query"}` en Loki y repita la
-ejecución manual del flujo avanzado.
+ejecución manual del flujo avanzado. El resultado verificado fue:
+
+- 24 consultas con concurrencia 12.
+- Promedio de 6,010 segundos para el lote.
+- 24 eventos `slow-query` en la ventana de cinco minutos.
+- Diagnóstico Groq de gravedad media con tres acciones recomendadas.
+
+## Resultado de mensajeria
+
+Con las variables `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID` cargadas en `.env`,
+el nodo habilitado **Enviar a Telegram** entregó la alerta analizada por Groq.
+La captura se conserva en `evidencias/06-telegram-alerta.png`.

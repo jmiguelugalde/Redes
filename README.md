@@ -12,9 +12,10 @@ Groq un diagnostico estructurado con gravedad, evidencias y acciones.
 - 335 000 registros generados localmente en MySQL.
 - 9 puntos de monitoreo de host, red, aplicaciones y seguridad.
 - Dashboard Grafana, consultas Loki y flujo avanzado de N8N operativos.
-- 3 escenarios obligatorios ejecutados y analizados por Groq.
-- El nodo de Telegram se entrega desactivado; no bloquea la evaluacion del
-  recorrido evento -> telemetria -> N8N -> Groq -> JSON validado.
+- 4 pruebas controladas ejecutadas y analizadas por Groq.
+- Cuarta prueba de consultas lentas ejecutada con `mysqlslap`.
+- Alertas de Telegram verificadas de extremo a extremo:
+  evento -> telemetria -> N8N -> Groq -> JSON validado -> Telegram.
 
 ## 1. Requisitos
 
@@ -51,8 +52,10 @@ TELEGRAM_CHAT_ID=          # cuenta personal
 
 No se sube `.env` al repositorio. Git solo va a contener `.env.example`.
 
-Groq es necesario para el diagnostico con IA. Telegram es opcional mientras el
-nodo **Enviar a Telegram** permanezca desactivado en el flujo avanzado.
+Groq es necesario para el diagnostico con IA. Para la entrega completa,
+Telegram tambien debe configurarse: el flujo avanzado incluye el nodo
+**Enviar a Telegram** habilitado, pero las credenciales reales nunca se
+versionan.
 
 ## 4. Validar antes de iniciar
 
@@ -129,8 +132,9 @@ minutos, ejecute:
 ./scripts/activate-n8n-workflow.sh
 ```
 
-El nodo de Telegram permanece desactivado. N8N debe mostrar el flujo como
-**Published** después del reinicio automático incluido en el script.
+N8N debe mostrar el flujo como **Published** después del reinicio automático
+incluido en el script. El nodo de Telegram queda habilitado y solo envía
+mensajes cuando los umbrales generan un incidente.
 
 ## 8. Verificacion
 
@@ -157,8 +161,9 @@ Luego consulte:
 {service="nginx", log_source="access"} |= "503"
 ```
 
-Las tres emulaciones requeridas por el proyecto cuentan con procedimientos
-repetibles en [`docs/PRUEBAS_OBLIGATORIAS.md`](docs/PRUEBAS_OBLIGATORIAS.md).
+Las tres emulaciones requeridas y una cuarta prueba de consultas lentas cuentan
+con procedimientos repetibles en
+[`docs/PRUEBAS_OBLIGATORIAS.md`](docs/PRUEBAS_OBLIGATORIAS.md).
 Ejecute una prueba a la vez y conserve capturas de la condición, Grafana y el
 diagnóstico estructurado de Groq.
 
