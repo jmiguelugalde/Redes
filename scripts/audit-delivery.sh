@@ -22,7 +22,7 @@ required=(
   docs/ARCHITECTURE.md docs/PRUEBAS_OBLIGATORIAS.md docs/EVIDENCIAS.md
   evidencias/01-ufw.png evidencias/02-contenedores.png
   evidencias/03-dashboard.png evidencias/04-loki-ssh.png
-  evidencias/05-n8n-workflow.png
+  evidencias/05-n8n-workflow.png evidencias/06-telegram-alerta.png
   entrega/PAQUETE_ACCESO_DOCENTE.md
 )
 
@@ -55,10 +55,10 @@ else
   fail "El flujo avanzado no esta marcado como activo"
 fi
 
-if python3 -c 'import json; d=json.load(open("n8n/workflows/monitor-linux-ia-avanzado.json")); assert any(n.get("name") == "Enviar a Telegram" and n.get("disabled") is True for n in d["nodes"])'; then
-  pass "Telegram permanece desactivado"
+if python3 -c 'import json; d=json.load(open("n8n/workflows/monitor-linux-ia-avanzado.json")); assert any(n.get("name") == "Enviar a Telegram" and n.get("disabled") is not True for n in d["nodes"])'; then
+  pass "Telegram esta habilitado"
 else
-  fail "El nodo Telegram debe permanecer desactivado"
+  fail "El nodo Telegram debe permanecer habilitado"
 fi
 
 if rg -n --hidden -S 'gsk_[A-Za-z0-9_-]{20,}|bot[0-9]{6,}:[A-Za-z0-9_-]{20,}' . \

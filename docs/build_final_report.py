@@ -24,8 +24,9 @@ UFW = EVIDENCE_DIR / "01-ufw.png"
 CONTAINERS = EVIDENCE_DIR / "02-contenedores.png"
 LOKI_SSH = EVIDENCE_DIR / "04-loki-ssh.png"
 N8N_WORKFLOW = EVIDENCE_DIR / "05-n8n-workflow.png"
+TELEGRAM_ALERT = EVIDENCE_DIR / "06-telegram-alerta.png"
 
-SKILL_SCRIPTS = Path("/Users/josemiguelugalderodriguez/.codex/plugins/cache/openai-primary-runtime/documents/26.715.12143/skills/documents/scripts")
+SKILL_SCRIPTS = Path("/Users/josemiguelugalderodriguez/.codex/plugins/cache/openai-primary-runtime/documents/26.730.11710/skills/documents/scripts")
 sys.path.insert(0, str(SKILL_SCRIPTS))
 from table_geometry import apply_table_geometry, column_widths_from_weights  # noqa: E402
 
@@ -176,7 +177,7 @@ def add_cover(doc: Document) -> None:
         ("Docente", "Prof. Joshua Vargas Salas"),
         ("Periodo", "II Cuatrimestre 2026"),
         ("Nivel", "Correlación avanzada multi-fuente"),
-        ("Estado", "Entrega técnica sin mensajería Telegram"),
+        ("Estado", "Entrega completa con Telegram"),
         ("Fecha", "II Cuatrimestre 2026"),
     ]
     table = doc.add_table(rows=len(metadata), cols=2)
@@ -219,7 +220,7 @@ def add_toc(doc: Document) -> None:
     add_callout(
         doc,
         "Resultado consolidado",
-        "Infraestructura, hardening, nueve puntos de monitoreo, dashboard Grafana, correlación con Groq y tres escenarios obligatorios completados. La mensajería Telegram se excluye de esta versión; el diagnóstico JSON permanece verificable en N8N.",
+        "Infraestructura, hardening, nueve puntos de monitoreo, dashboard Grafana, correlación con Groq, tres escenarios obligatorios, una prueba adicional y mensajería Telegram completados.",
         GREEN,
     )
     doc.add_page_break()
@@ -314,7 +315,7 @@ def architecture_diagram(path: Path) -> None:
         "Prometheus\n9 puntos": (995, 705, 1225, 825, "#E8EEF5"),
         "N8N\nCorrelacion": (1320, 665, 1515, 785, "#F4E1F5"),
         "Groq API\nIA": (1555, 665, 1720, 785, "#F4E1F5"),
-        "Telegram\npendiente": (1435, 860, 1660, 960, "#F2F2F2"),
+        "Telegram\nalertas": (1435, 860, 1660, 960, "#F4E1F5"),
     }
 
     def center(rect):
@@ -390,7 +391,7 @@ def add_intro(doc: Document) -> None:
     ])
     doc.add_heading("1.2 Alcance de la entrega", level=2)
     doc.add_paragraph(
-        "La infraestructura, el hardening, el almacenamiento de 335 000 registros, los nueve puntos de monitoreo, el dashboard y el análisis de IA se encuentran operativos. La notificación por Telegram queda fuera del alcance de esta versión por una restricción externa de la cuenta; el nodo permanece desactivado para no afectar el recorrido evento, telemetría, correlación, Groq y validación JSON."
+        "La infraestructura, el hardening, el almacenamiento de 335 000 registros, los nueve puntos de monitoreo, el dashboard, el análisis de IA y la notificación por Telegram se encuentran operativos. El recorrido completo evento, telemetría, correlación, Groq, validación JSON y mensajería fue verificado con una alerta real."
     )
     doc.add_page_break()
 
@@ -523,7 +524,7 @@ def add_implementation(doc: Document) -> None:
         "La inicialización SQL falló porque generated es palabra reservada. El alias fue reemplazado y el volumen se reinicializó.",
         "Grafana rechazó un archivo de provisión con metadatos ocultos de macOS. Se eliminaron los archivos AppleDouble y se recreó el contenedor.",
         "N8N requirió un identificador UUID para importar el flujo. Se añadió el ID, se publicó con la CLI de N8N 2.x y se configuró su ejecución automática cada cinco minutos.",
-        "La mensajería de Telegram se pospuso por la recuperación de autenticación en dos pasos; el análisis de Groq permanece funcional.",
+        "La recuperación de autenticación en dos pasos retrasó Telegram. Una vez restablecida la cuenta, se creó un bot genérico, se configuraron token y chat ID fuera de Git y se verificó la entrega de alertas.",
     ])
     doc.add_page_break()
 
@@ -606,24 +607,45 @@ def add_results(doc: Document) -> None:
     )
     doc.add_page_break()
 
-    doc.add_heading("5.5 Muestreo cognitivo de inteligencia artificial", level=2)
+    doc.add_heading("5.5 Prueba adicional: consultas lentas MySQL", level=2)
+    add_table(doc, ["Campo", "Resultado"], [
+        ["Herramienta", "mysqlslap en contenedor transitorio ARM64"],
+        ["Parámetros", "24 consultas; concurrencia 12; SELECT SLEEP(3)"],
+        ["Duración", "6,010 segundos para el lote; dos consultas por cliente"],
+        ["Detección", "24 eventos slow-query en la ventana de 5 minutos"],
+        ["IA", "Groq devolvió JSON válido con gravedad media y tres acciones"],
+        ["Resultado", "ALERTÓ - cuarta prueba completada"],
+    ], [1.5, 5.0])
+    add_callout(
+        doc,
+        "Diagnóstico generado por Groq",
+        "Gravedad: media. Se detectaron 24 eventos MySQL con Query_time superior a tres segundos. Los registros mostraron consultas SELECT SLEEP(3) controladas. La IA recomendó revisar y optimizar consultas, validar la configuración del servidor e implementar monitoreo continuo de consultas lentas.",
+        AMBER,
+    )
+    doc.add_paragraph(
+        "La cuarta prueba complementó la saturación de conexiones: en lugar de agotar max_connections, demostró que el sistema también reconoce degradación por latencia de consultas y conserva la evidencia en Loki."
+    )
+    doc.add_page_break()
+
+    doc.add_heading("5.6 Muestreo cognitivo de inteligencia artificial", level=2)
     add_table(doc, ["Escenario", "Gravedad IA", "Correlación principal"], [
         ["Errores HTTP 503", "Alta", "100 errores web con CPU, RAM y disco normales"],
         ["Saturación MySQL", "Media", "40 eventos y consultas de 12 s sobre umbral 10"],
         ["Caída de Nginx", "Alta", "Health HTTP y puerto 80 en cero, sin eventos MySQL/SSH"],
+        ["Consultas lentas", "Media", "24 slow queries con Query_time superior a 3 s"],
     ], [2.0, 1.25, 3.25])
     add_callout(
         doc,
         "Validación del esquema",
-        "Las tres respuestas incluyeron los campos obligatorios gravedad, resumen, causa_probable, evidencias y exactamente tres acciones_recomendadas. El nodo de validación rechazará cualquier respuesta que no respete esta estructura JSON.",
+        "Las cuatro respuestas incluyeron los campos obligatorios gravedad, resumen, causa_probable, evidencias y exactamente tres acciones_recomendadas. El nodo de validación rechazará cualquier respuesta que no respete esta estructura JSON.",
         GREEN,
     )
     doc.add_paragraph(
-        "Las muestras muestran tres patrones distintos: degradación de aplicación, presión de base de datos e indisponibilidad de servicio. En todos los casos, Groq recibió exclusivamente las métricas y registros recopilados por el sistema y generó una explicación operativa sin modificar la infraestructura."
+        "Las muestras muestran cuatro patrones: degradación de aplicación, presión por conexiones, indisponibilidad de servicio y consultas lentas. En todos los casos, Groq recibió exclusivamente las métricas y registros recopilados por el sistema y generó una explicación operativa sin modificar la infraestructura."
     )
     doc.add_page_break()
 
-    doc.add_heading("5.6 Evidencias visuales complementarias", level=2)
+    doc.add_heading("5.7 Evidencias visuales complementarias", level=2)
     if CONTAINERS.exists():
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -636,7 +658,7 @@ def add_results(doc: Document) -> None:
         add_caption(doc, "Figura 5. Flujo de correlación e IA importado en N8N. Fuente: evidencia del entorno.")
     doc.add_page_break()
 
-    doc.add_heading("5.7 Observabilidad de seguridad", level=2)
+    doc.add_heading("5.8 Observabilidad de seguridad", level=2)
     if LOKI_SSH.exists():
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -644,6 +666,17 @@ def add_results(doc: Document) -> None:
         add_caption(doc, "Figura 6. Eventos de autenticación SSH consultados en Loki. Fuente: evidencia del entorno.")
     doc.add_paragraph(
         "La consulta demuestra que auth.log forma parte del recorrido de registros. Filebeat lee el archivo del host, Alloy asigna las etiquetas y Loki permite localizar intentos fallidos de autenticación. Esta evidencia completa el noveno punto de monitoreo y conecta la observabilidad con Fail2ban."
+    )
+    doc.add_page_break()
+
+    doc.add_heading("5.9 Mensajería Telegram verificada", level=2)
+    if TELEGRAM_ALERT.exists():
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.add_run().add_picture(str(TELEGRAM_ALERT), width=Inches(6.35))
+        add_caption(doc, "Figura 7. Alerta real recibida en Telegram después del análisis de Groq. Fuente: evidencia del entorno.")
+    doc.add_paragraph(
+        "La captura confirma el cierre del recorrido de extremo a extremo. El bot recibió gravedad alta, resumen, causa probable, evidencias técnicas y exactamente tres acciones recomendadas para un incidente de 100 errores HTTP 503. El token y el chat ID permanecen fuera del repositorio."
     )
     doc.add_page_break()
 
@@ -705,13 +738,13 @@ def add_setup_guide(doc: Document) -> None:
         "Ubuntu Server 22.04 ARM64 o AMD64 con al menos 4 CPU, 6 GB de RAM y 60 GB de disco.",
         "Docker Engine, Docker Compose v2, Git, curl y OpenSSL. El contenedor de pruebas incorpora ApacheBench y mysqlslap.",
         "Puertos privados 80, 3000, 5678 y 9090 disponibles.",
-        "Clave Groq válida; Telegram no es necesario para validar el análisis.",
+        "Claves válidas de Groq y Telegram almacenadas únicamente en .env.",
     ])
     doc.add_heading("7.2 Instalación reproducible", level=2)
     add_table(doc, ["Paso", "Comando o acción"], [
         ["1", "git clone https://github.com/jmiguelugalde/Redes.git monitor-linux && cd monitor-linux"],
         ["2", "cp .env.example .env && ./scripts/init-env.sh"],
-        ["3", "Completar GROQ_API_KEY y MONITOR_HOST_IP en .env"],
+        ["3", "Completar GROQ_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID y MONITOR_HOST_IP en .env"],
         ["4", "docker compose config --quiet && docker compose pull"],
         ["5", "docker compose up -d"],
         ["6", "sudo ./scripts/install-host-monitoring.sh"],
@@ -724,7 +757,7 @@ def add_setup_guide(doc: Document) -> None:
         ["Nginx", "http://192.168.64.20", "Portal y generación de registros"],
         ["Grafana", "http://192.168.64.20:3000", "Dashboard y Explore"],
         ["Prometheus", "http://192.168.64.20:9090", "PromQL, targets y alertas"],
-        ["N8N", "http://192.168.64.20:5678", "Correlación y Groq"],
+        ["N8N", "http://192.168.64.20:5678", "Correlación, Groq y Telegram"],
     ], [1.2, 2.35, 2.95])
     doc.add_heading("7.4 Criterios de aceptación", level=2)
     add_bullets(doc, [
@@ -734,6 +767,7 @@ def add_setup_guide(doc: Document) -> None:
         "MySQL devuelve 335 000 filas en monitor_linux.formulas.",
         "Grafana muestra métricas y registros; N8N devuelve un JSON válido de Groq ante un evento controlado.",
         "El flujo avanzado aparece publicado y su disparador lo ejecuta automáticamente cada cinco minutos.",
+        "El bot de Telegram recibe la alerta validada con gravedad, evidencia y acciones.",
         "La credencial docente de N8N se entrega cifrada y fuera del repositorio público.",
     ])
     doc.add_page_break()
@@ -745,7 +779,7 @@ def add_conclusions(doc: Document) -> None:
         "Monitor Linux demuestra que una plataforma gratuita y local puede integrar administración de sistemas, redes, seguridad, observabilidad y automatización inteligente. Docker Compose permitió reproducir nueve componentes con aislamiento y persistencia; Prometheus y Loki proporcionaron fuentes complementarias; N8N y Groq transformaron telemetría técnica en diagnósticos estructurados."
     )
     doc.add_paragraph(
-        "Los tres escenarios obligatorios produjeron condiciones diferentes y verificables: degradación HTTP, agotamiento controlado de conexiones MySQL e indisponibilidad de Nginx. La correlación evitó interpretar todos los síntomas de la misma manera y generó acciones acordes con la evidencia disponible."
+        "Los tres escenarios obligatorios y la prueba adicional produjeron condiciones diferentes y verificables: degradación HTTP, agotamiento controlado de conexiones MySQL, indisponibilidad de Nginx y consultas lentas. La correlación evitó interpretar todos los síntomas de la misma manera y generó acciones acordes con la evidencia disponible."
     )
     doc.add_paragraph(
         "La práctica también evidenció que la seguridad y la operación no pueden separarse. UFW, Fail2ban, SSH por llave, redes internas y actualizaciones automáticas reducen el riesgo, mientras que los logs y métricas permiten detectar fallas y reconstruir su contexto."
@@ -757,7 +791,7 @@ def add_conclusions(doc: Document) -> None:
     add_callout(
         doc,
         "Cumplimiento de objetivos",
-        "Se configuró el servidor, se desplegó el stack, se centralizaron métricas y registros, se integró Groq, se ejecutaron tres escenarios y se dejó una guía reproducible. La mensajería externa no forma parte de esta versión.",
+        "Se configuró el servidor, se desplegó el stack, se centralizaron métricas y registros, se integraron Groq y Telegram, se ejecutaron cuatro pruebas y se dejó una guía reproducible con evidencia verificable.",
         GREEN,
     )
     doc.add_page_break()
@@ -766,15 +800,15 @@ def add_conclusions(doc: Document) -> None:
 def add_pending(doc: Document) -> None:
     doc.add_heading("9. Limitaciones y trabajo futuro", level=1)
     add_table(doc, ["Elemento", "Estado y tratamiento"], [
-        ["Telegram", "Excluido de esta versión. El nodo está desactivado y no interrumpe el flujo hasta Groq."],
+        ["Supresión de duplicados", "La mensajería funciona; una mejora futura es evitar alertas repetidas durante una misma ventana."],
         ["Acceso remoto", "La evaluación se realiza en la red privada de UTM; un túnel Zero Trust es una mejora futura."],
         ["TLS público", "No se publica el entorno en Internet. Para producción se requiere dominio, certificado y terminación HTTPS."],
         ["Escalabilidad", "El despliegue es de un solo nodo; alta disponibilidad requeriría réplicas y almacenamiento distribuido."],
     ], [1.65, 4.85])
     add_callout(
         doc,
-        "Entrega cerrada sin Telegram",
-        "Los tres escenarios, las tres muestras cognitivas, la guía de instalación, el análisis teórico, el repositorio auditable, el informe y la presentación quedan preparados. Telegram permanece como integración futura y no se declara como completado.",
+        "Entrega cerrada de extremo a extremo",
+        "Los tres escenarios obligatorios, la cuarta prueba, los cuatro diagnósticos, la alerta Telegram, la guía de instalación, el análisis teórico, el repositorio auditable, el informe y la presentación quedan preparados.",
         GREEN,
     )
 

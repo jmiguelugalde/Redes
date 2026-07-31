@@ -7,7 +7,7 @@
 3. Ejecutar:
 
 ```bash
-cd /home/monitoradmin/monitor-linux
+cd /home/monitoradmin/monitor-linux-final
 docker compose up -d
 ./scripts/verify-stack.sh
 ```
@@ -53,16 +53,17 @@ mostrar, en orden:
 2. `Evaluar y correlacionar`.
 3. `Diagnosticar con Groq JSON`.
 4. `Validar JSON IA`.
+5. `Enviar a Telegram`.
 
 El resultado esperado contiene gravedad alta, resumen, causa probable,
-evidencias y tres acciones recomendadas. El nodo Telegram permanece desactivado
-y no participa en esta demostracion.
+evidencias y tres acciones recomendadas. Al finalizar, muestre el mismo
+diagnóstico recibido en el bot de Telegram.
 
 ### Cierre
 
 Mostrar `docs/PRUEBAS_OBLIGATORIAS.md`, el informe final y la estructura del
-repositorio. Explicar que se completaron los tres escenarios obligatorios y que
-las pruebas son reversibles.
+repositorio. Explicar que se completaron tres escenarios obligatorios, una
+prueba adicional de consultas lentas y que todas las pruebas son reversibles.
 
 ## Recuperacion rapida
 

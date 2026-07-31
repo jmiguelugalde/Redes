@@ -37,5 +37,5 @@ echo
 echo "Flujo publicado: Monitor Linux - Correlacion IA Avanzada"
 echo "ID: ${workflow_id}"
 echo "Frecuencia: cada 5 minutos"
-echo "Telegram: permanece desactivado"
+echo "Telegram: habilitado; requiere TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID validos"
 echo "Compruebe en N8N que el flujo muestre el estado Published."
