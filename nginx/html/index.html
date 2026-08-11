@@ -3,29 +3,629 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Monitor Linux</title>
+  <meta name="description" content="Portal operativo de Monitor Linux: métricas, registros, automatización, inteligencia artificial y alertas seguras.">
+  <meta name="theme-color" content="#07111f">
+  <title>Monitor Linux | Centro de observabilidad</title>
   <style>
-    :root { color-scheme: dark; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #08111f; color: #e7eef8; }
-    main { width: min(720px, 88vw); padding: 2.5rem; border: 1px solid #253650; border-radius: 20px; background: #101d30; box-shadow: 0 24px 80px #0008; }
-    .status { display: inline-flex; gap: .55rem; align-items: center; color: #85efb4; font-weight: 700; }
-    .dot { width: .75rem; height: .75rem; border-radius: 50%; background: #36d17c; box-shadow: 0 0 20px #36d17c; }
-    h1 { margin: .8rem 0 .4rem; font-size: clamp(2rem, 6vw, 4rem); }
-    p { color: #b4c2d6; line-height: 1.6; }
-    nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-    a { color: #07101d; background: #7dd3fc; text-decoration: none; font-weight: 700; padding: .75rem 1rem; border-radius: 10px; }
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --bg-deep: #040a13;
+      --surface: rgba(16, 29, 48, .86);
+      --surface-strong: #101d30;
+      --surface-soft: #14243a;
+      --line: rgba(148, 163, 184, .18);
+      --text: #edf5ff;
+      --muted: #a8b8cc;
+      --blue: #70c7ff;
+      --blue-strong: #3898ff;
+      --green: #59e39a;
+      --amber: #f5c76b;
+      --violet: #b9a4ff;
+      --shadow: 0 24px 80px rgba(0, 0, 0, .34);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(circle at 86% 8%, rgba(56, 152, 255, .16), transparent 28rem),
+        radial-gradient(circle at 8% 42%, rgba(89, 227, 154, .08), transparent 28rem),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+      color: var(--text);
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      background-image:
+        linear-gradient(rgba(148, 163, 184, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, .035) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 88%);
+    }
+
+    a { color: inherit; }
+
+    .shell {
+      width: min(1180px, calc(100% - 2rem));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 17, 31, .82);
+      backdrop-filter: blur(18px);
+    }
+
+    .topbar-inner {
+      min-height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .8rem;
+      text-decoration: none;
+      font-weight: 850;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(112, 199, 255, .38);
+      border-radius: 12px;
+      background: linear-gradient(145deg, rgba(112, 199, 255, .22), rgba(185, 164, 255, .14));
+      color: var(--blue);
+      box-shadow: inset 0 1px rgba(255, 255, 255, .12);
+    }
+
+    .top-status,
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      color: #a7f3c7;
+      font-size: .88rem;
+      font-weight: 750;
+    }
+
+    .dot {
+      width: .65rem;
+      height: .65rem;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 18px rgba(89, 227, 154, .9);
+    }
+
+    .hero {
+      padding: clamp(4rem, 9vw, 7.5rem) 0 4.25rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(280px, .6fr);
+      gap: clamp(2rem, 6vw, 5rem);
+      align-items: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 1rem;
+      color: var(--blue);
+      font-size: .82rem;
+      font-weight: 850;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      max-width: 820px;
+      margin-bottom: 1.25rem;
+      font-size: clamp(3.2rem, 8vw, 6.9rem);
+      line-height: .92;
+      letter-spacing: -.065em;
+    }
+
+    h1 span {
+      color: transparent;
+      background: linear-gradient(100deg, var(--blue), #c9e9ff 46%, var(--violet));
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+
+    .lead {
+      max-width: 760px;
+      margin-bottom: 2rem;
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2vw, 1.28rem);
+      line-height: 1.75;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .85rem;
+    }
+
+    .button {
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45rem;
+      padding: .78rem 1.1rem;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: 800;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); }
+
+    .button-primary {
+      background: linear-gradient(135deg, #82d2ff, #59b6ff);
+      color: #04101e;
+      box-shadow: 0 12px 30px rgba(56, 152, 255, .2);
+    }
+
+    .button-secondary {
+      border-color: var(--line);
+      background: rgba(16, 29, 48, .62);
+      color: var(--text);
+    }
+
+    .hero-console {
+      overflow: hidden;
+      border: 1px solid rgba(112, 199, 255, .25);
+      border-radius: 18px;
+      background: rgba(4, 10, 19, .86);
+      box-shadow: var(--shadow);
+    }
+
+    .console-head {
+      padding: .85rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: .45rem;
+      border-bottom: 1px solid var(--line);
+      background: rgba(16, 29, 48, .7);
+    }
+
+    .console-dot { width: 9px; height: 9px; border-radius: 50%; background: #37516f; }
+    .console-dot:nth-child(1) { background: #ff6b6b; }
+    .console-dot:nth-child(2) { background: #f5c76b; }
+    .console-dot:nth-child(3) { background: #59e39a; }
+
+    .console-body {
+      min-height: 300px;
+      padding: 1.35rem;
+      color: #b7c9dd;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: .86rem;
+      line-height: 1.8;
+    }
+
+    .console-body strong { color: var(--green); }
+    .console-body .blue { color: var(--blue); }
+    .console-body .violet { color: var(--violet); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .stat { padding: 1.5rem; }
+    .stat + .stat { border-left: 1px solid var(--line); }
+    .stat-value { display: block; color: var(--blue); font-size: 2rem; font-weight: 900; letter-spacing: -.04em; }
+    .stat-label { color: var(--muted); font-size: .9rem; }
+
+    section { padding: 5rem 0 0; }
+
+    .section-heading {
+      max-width: 760px;
+      margin-bottom: 2rem;
+    }
+
+    .section-heading h2 {
+      margin-bottom: .8rem;
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      letter-spacing: -.045em;
+    }
+
+    .section-heading p { color: var(--muted); line-height: 1.7; }
+
+    .service-grid,
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .card {
+      min-height: 260px;
+      padding: 1.45rem;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(20, 36, 58, .92), rgba(10, 20, 35, .92));
+      box-shadow: 0 16px 48px rgba(0, 0, 0, .2);
+    }
+
+    .card-kicker {
+      width: 42px;
+      height: 42px;
+      margin-bottom: 1.4rem;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: rgba(112, 199, 255, .12);
+      color: var(--blue);
+      font-weight: 900;
+    }
+
+    .card h3 { margin-bottom: .65rem; font-size: 1.2rem; }
+    .card p { flex: 1; color: var(--muted); line-height: 1.58; }
+
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      color: var(--blue);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .card-link:hover { text-decoration: underline; }
+
+    .card-link.local { color: var(--amber); cursor: default; }
+
+    .flow {
+      padding: clamp(1.5rem, 4vw, 2.5rem);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: .8rem;
+      border: 1px solid rgba(112, 199, 255, .2);
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(56, 152, 255, .08), rgba(185, 164, 255, .07));
+    }
+
+    .flow-step {
+      position: relative;
+      padding: 1.15rem .8rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(7, 17, 31, .7);
+      text-align: center;
+    }
+
+    .flow-step:not(:last-child)::after {
+      position: absolute;
+      top: 50%;
+      right: -.72rem;
+      z-index: 2;
+      content: "→";
+      color: var(--blue);
+      font-weight: 900;
+      transform: translateY(-50%);
+    }
+
+    .flow-step strong { display: block; margin-bottom: .3rem; }
+    .flow-step span { color: var(--muted); font-size: .82rem; }
+
+    .test-card {
+      min-height: 210px;
+      padding: 1.35rem;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(16, 29, 48, .66);
+    }
+
+    .test-number {
+      margin-bottom: 1rem;
+      color: var(--green);
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: -.04em;
+    }
+
+    .test-card h3 { margin-bottom: .6rem; }
+    .test-card p { color: var(--muted); line-height: 1.55; }
+
+    .secure-panel {
+      padding: clamp(1.6rem, 5vw, 3rem);
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 2rem;
+      border: 1px solid rgba(89, 227, 154, .25);
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(24, 55, 54, .5), rgba(10, 25, 38, .88));
+    }
+
+    .secure-panel h2 { margin-bottom: .8rem; font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.04em; }
+    .secure-panel p { color: var(--muted); line-height: 1.7; }
+
+    .security-list { margin: 0; padding: 0; list-style: none; }
+    .security-list li {
+      padding: .85rem 0 .85rem 1.6rem;
+      position: relative;
+      border-bottom: 1px solid var(--line);
+      color: #cbd8e7;
+    }
+
+    .security-list li::before {
+      position: absolute;
+      left: 0;
+      content: "✓";
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    footer {
+      margin-top: 5rem;
+      padding: 2rem 0 2.5rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-console { max-width: 620px; }
+      .service-grid, .test-grid { grid-template-columns: repeat(2, 1fr); }
+      .secure-panel { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 1.2rem, 1180px); }
+      .top-status span:last-child { display: none; }
+      .hero { padding-top: 3.5rem; }
+      h1 { font-size: clamp(3rem, 18vw, 5rem); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stat + .stat { border-left: 0; }
+      .stat:nth-child(even) { border-left: 1px solid var(--line); }
+      .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+      .service-grid, .test-grid { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-step:not(:last-child)::after {
+        top: auto;
+        right: 50%;
+        bottom: -.85rem;
+        transform: translateX(50%) rotate(90deg);
+      }
+      .card { min-height: 230px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .button { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <div class="status"><span class="dot"></span>Servidor operativo</div>
-    <h1>Monitor Linux</h1>
-    <p>Plataforma local de observabilidad con metricas, registros, automatizacion e inteligencia artificial.</p>
-    <nav>
-      <a href="http://192.168.64.20:3000">Grafana</a>
-      <a href="http://192.168.64.20:9090">Prometheus</a>
-      <a href="http://192.168.64.20:5678">N8N</a>
-    </nav>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#inicio" aria-label="Ir al inicio de Monitor Linux">
+        <span class="brand-mark" aria-hidden="true">ML</span>
+        <span>Monitor Linux</span>
+      </a>
+      <div class="top-status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="system-status">Sistema operativo</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="inicio" class="shell">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Centro de observabilidad inteligente</p>
+        <h1>Infraestructura visible. <span>Incidentes explicados.</span></h1>
+        <p class="lead">
+          Monitor Linux integra métricas, registros, automatización e inteligencia artificial para detectar fallas, correlacionar evidencia y entregar acciones concretas mediante Telegram.
+        </p>
+        <div class="actions">
+          <a class="button button-primary" href="https://grafana.jugalde.qzz.io" target="_blank" rel="noopener">Abrir Grafana ↗</a>
+          <a class="button button-secondary" href="https://github.com/jmiguelugalde/Redes" target="_blank" rel="noopener">Ver documentación ↗</a>
+        </div>
+      </div>
+
+      <aside class="hero-console" aria-label="Resumen operativo del sistema">
+        <div class="console-head" aria-hidden="true">
+          <span class="console-dot"></span><span class="console-dot"></span><span class="console-dot"></span>
+        </div>
+        <div class="console-body">
+          <div><span class="blue">monitor@linux</span>:~$ estado</div>
+          <div><strong>● HEALTHY</strong> nginx · mysql · grafana</div>
+          <div><strong>● ACTIVE</strong> prometheus · loki · n8n</div>
+          <div><strong>● CONNECTED</strong> cloudflare tunnel</div>
+          <br>
+          <div><span class="violet">recorrido:</span></div>
+          <div>evento → telemetría → correlación</div>
+          <div>→ Groq → Telegram</div>
+          <br>
+          <div id="last-check">verificando /health...</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="stats" aria-label="Cifras principales del proyecto">
+      <div class="stat"><span class="stat-value">9+1</span><span class="stat-label">servicios y conector seguro</span></div>
+      <div class="stat"><span class="stat-value">335k</span><span class="stat-label">registros MySQL</span></div>
+      <div class="stat"><span class="stat-value">9</span><span class="stat-label">puntos de monitoreo</span></div>
+      <div class="stat"><span class="stat-value">4</span><span class="stat-label">pruebas controladas</span></div>
+    </div>
+
+    <section id="servicios">
+      <div class="section-heading">
+        <p class="eyebrow">Servicios operativos</p>
+        <h2>Un portal para observar, analizar y responder</h2>
+        <p>Cada componente cumple una función específica dentro del recorrido de detección y diagnóstico.</p>
+      </div>
+
+      <div class="service-grid">
+        <article class="card">
+          <div class="card-kicker" aria-hidden="true">G</div>
+          <h3>Grafana</h3>
+          <p>Panel central de CPU, memoria, red, conectividad, puertos críticos y registros procesados.</p>
+          <a class="card-link" href="https://grafana.jugalde.qzz.io" target="_blank" rel="noopener">Abrir panel ↗</a>
+        </article>
+
+        <article class="card">
+          <div class="card-kicker" aria-hidden="true">N8</div>
+          <h3>N8N + Groq</h3>
+          <p>Correlaciona métricas y logs, solicita el diagnóstico de IA y valida la respuesta estructurada.</p>
+          <a class="card-link" href="https://n8n.jugalde.qzz.io" target="_blank" rel="noopener">Abrir automatización ↗</a>
+        </article>
+
+        <article class="card">
+          <div class="card-kicker" aria-hidden="true">P</div>
+          <h3>Prometheus</h3>
+          <p>Recolecta métricas del host, servicios HTTP, puertos TCP, DNS, latencia y ancho de banda.</p>
+          <span class="card-link local">Acceso local protegido</span>
+        </article>
+
+        <article class="card">
+          <div class="card-kicker" aria-hidden="true">T</div>
+          <h3>Telegram</h3>
+          <p>Entrega gravedad, causa probable, evidencias y acciones recomendadas al operador.</p>
+          <a class="card-link" href="https://t.me/JugaldeAvisosBot" target="_blank" rel="noopener">Abrir bot ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="arquitectura">
+      <div class="section-heading">
+        <p class="eyebrow">Arquitectura</p>
+        <h2>De una señal aislada a una decisión informada</h2>
+        <p>La plataforma reúne telemetría de varias fuentes y conserva al operador como responsable de la acción final.</p>
+      </div>
+
+      <div class="flow" aria-label="Flujo operativo de Monitor Linux">
+        <div class="flow-step"><strong>Fuentes</strong><span>Nginx · MySQL · SSH</span></div>
+        <div class="flow-step"><strong>Telemetría</strong><span>Prometheus · Loki</span></div>
+        <div class="flow-step"><strong>Correlación</strong><span>N8N cada 5 minutos</span></div>
+        <div class="flow-step"><strong>Diagnóstico</strong><span>Groq en JSON validado</span></div>
+        <div class="flow-step"><strong>Notificación</strong><span>Telegram al operador</span></div>
+      </div>
+    </section>
+
+    <section id="pruebas">
+      <div class="section-heading">
+        <p class="eyebrow">Evidencia reproducible</p>
+        <h2>Cuatro incidentes controlados y reversibles</h2>
+        <p>Las pruebas confirman que el sistema distingue fallas web, base de datos y disponibilidad de servicios.</p>
+      </div>
+
+      <div class="test-grid">
+        <article class="test-card">
+          <div class="test-number">100</div>
+          <h3>Errores HTTP 503</h3>
+          <p>ApacheBench superó el umbral de errores de Nginx y produjo un diagnóstico de gravedad alta.</p>
+        </article>
+        <article class="test-card">
+          <div class="test-number">30</div>
+          <h3>Conexiones rechazadas</h3>
+          <p>mysqlslap generó 70 conexiones contra un límite temporal de 40 para demostrar saturación.</p>
+        </article>
+        <article class="test-card">
+          <div class="test-number">150s</div>
+          <h3>Caída de Nginx</h3>
+          <p>La interrupción temporal llevó el health check y el puerto 80 a cero antes de restaurarse.</p>
+        </article>
+        <article class="test-card">
+          <div class="test-number">24</div>
+          <h3>Consultas lentas</h3>
+          <p>Consultas superiores a tres segundos llegaron a Loki y fueron explicadas por Groq.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="seguridad">
+      <div class="secure-panel">
+        <div>
+          <p class="eyebrow">Acceso remoto seguro</p>
+          <h2>Cloudflare Tunnel sin abrir puertos de entrada</h2>
+          <p>
+            El conector cloudflared crea conexiones salientes cifradas desde Ubuntu y publica únicamente las aplicaciones autorizadas. El firewall conserva su política restrictiva y Prometheus permanece local.
+          </p>
+          <div class="status-line"><span class="dot" aria-hidden="true"></span>monitor.jugalde.qzz.io conectado</div>
+        </div>
+        <ul class="security-list">
+          <li>UFW con entrada denegada por defecto</li>
+          <li>SSH mediante llave Ed25519</li>
+          <li>Fail2ban activo para autenticación</li>
+          <li>Alertas administrativas protegidas</li>
+        </ul>
+      </div>
+    </section>
   </main>
-</body>
+
+  <footer>
+    <div class="shell footer-inner">
+      <span>Monitor Linux · Redes de Computadoras · II Cuatrimestre 2026</span>
+      <span>José Miguel Ugalde Rodríguez · Guadalupe García</span>
+    </div>
+  </footer>
+
+  <script>
+    const statusText = document.querySelector('#system-status');
+    const lastCheck = document.querySelector('#last-check');
+
+    fetch('/health', { cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('health check fallido');
+        return response.json();
+      })
+      .then(() => {
+        statusText.textContent = 'Sistema operativo';
+        lastCheck.textContent = `health: ok · ${new Date().toLocaleTimeString('es-CR', { hour: '2-digit', minute: '2-digit' })}`;
+      })
+      .catch(() => {
+        statusText.textContent = 'Estado no disponible';
+        lastCheck.textContent = 'health: sin respuesta';
+      });
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a293783559e2b3d1',t:'MTc4NjQxMTc2OQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
